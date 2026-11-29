@@ -2,4 +2,3 @@
 /storage/logs/*
 !/storage/logs/.gitkeep
 /vendor/
-/docs/bd_citas.sql
