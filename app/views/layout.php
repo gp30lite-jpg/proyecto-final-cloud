@@ -11,7 +11,10 @@ $errorMessage = flash('error');
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#10243a">
     <title><?= e($pageTitle) ?> · <?= e($config['app_name'] ?? 'CitaNova') ?></title>
-    <link rel="stylesheet" href="assets/css/styles.css">
+    <link
+        rel="stylesheet"
+        href="assets/css/styles.css?v=<?= filemtime(__DIR__ . '/../../public/assets/css/styles.css') ?>"
+    >
 </head>
 <body class="<?= !empty($guest) ? 'guest-body' : '' ?>">
 <?php if (empty($guest)): ?>
