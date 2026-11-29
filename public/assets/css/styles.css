@@ -194,6 +194,15 @@ input:focus, select:focus, textarea:focus { border-color: #9b81ad; box-shadow: 0
 .auth-form-wrap .form-stack { gap: 17px; }
 .auth-form-wrap label { gap: 8px; font-size: 11px; }
 .auth-form-wrap input { height: 44px; font-size: 12px; }
+.password-field { position: relative; display: block; }
+.password-field input { padding-right: 45px; }
+.password-toggle { position: absolute; top: 50%; right: 6px; display: inline-flex; width: 34px; height: 34px; align-items: center; justify-content: center; padding: 0; transform: translateY(-50%); border: 0; border-radius: 7px; background: transparent; color: #76628a; cursor: pointer; }
+.password-toggle:hover { background: #f5f0f7; }
+.password-toggle:focus-visible { outline: 2px solid #9b81ad; outline-offset: 1px; }
+.password-toggle-icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+.password-toggle-icon-hide,
+.password-toggle[aria-pressed="true"] .password-toggle-icon-show { display: none; }
+.password-toggle[aria-pressed="true"] .password-toggle-icon-hide { display: block; }
 .auth-switch { margin-top: 21px; color: #8491a0; font-size: 11px; text-align: center; }
 .auth-switch a { color: #765c98; font-weight: 650; }
 .auth-switch a:hover { text-decoration: underline; }
