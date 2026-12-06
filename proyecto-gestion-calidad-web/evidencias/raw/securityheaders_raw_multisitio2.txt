@@ -1,0 +1,25 @@
+Fuente: securityheaders.com (Snyk)
+URL analizada: http://13.185.46.123/74150091_multisitio2/
+Fecha UTC: 2026-12-06 16:34
+Nota de seguridad: F
+
+Cabeceras de seguridad ausentes (Missing Headers):
+- Content-Security-Policy
+- X-Frame-Options
+- X-Content-Type-Options
+- Referrer-Policy
+- Permissions-Policy
+
+Advertencias (Warnings):
+- Site is using HTTP: This site was served over HTTP and did not redirect to HTTPS.
+
+Cabeceras crudas de respuesta (Raw Headers):
+HTTP/1.1 200 OK
+Date: Sun, 06 Dec 2026 16:34:27 GMT
+Server: Apache/2.4.54 (Win64) OpenSSL/1.1.1q PHP/8.1.10
+X-Powered-By: PHP/8.1.10
+Link: <http://13.185.46.123/74150091_multisitio2/wp-json/>; rel="https://api.w.org/"
+Transfer-Encoding: chunked
+Content-Type: text/html; charset=UTF-8
+
+(Transcrito manualmente del reporte completo; ver también evidencias/securityheaders_multisitio2.png para la captura visual íntegra del reporte.)
