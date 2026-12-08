@@ -3,7 +3,7 @@
 **Curso:** Gestión de Calidad Web
 **Docente:** Jhoan Benito Chite Quispe
 **Equipo:** Giussepe GH Vela (DNI 74150091) y Ana Daniela Huacho
-**Sitio evaluado:** http://13.185.46.123/74150091_multisitio2/ (red "Instituto Jorge Basadre", WordPress Multisitio en AWS EC2)
+**Sitio evaluado:** http://13.185.46.123/74150091_multisitio/ (red "Instituto Jorge Basadre", WordPress Multisitio en AWS EC2)
 **Fecha de evaluación:** 6 de diciembre de 2026
 
 > Esta carpeta es un proyecto independiente dentro del repositorio del curso. No mezcla archivos con otros proyectos de otros cursos (por ejemplo, la app del profe Marcos de Cloud Computing); todo lo de este proyecto vive aquí dentro.
