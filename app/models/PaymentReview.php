@@ -7,10 +7,15 @@ final class PaymentReview
 
     public function payments(?int $clientId = null): array
     {
-        $sql = 'SELECT p.*, c.fecha_cita, u.nombre AS cliente, s.nombre AS servicio
+        $sql = "SELECT p.*, c.fecha_cita,
+                       COALESCE(
+                           NULLIF(TRIM(CONCAT_WS(' ',c.cliente_nombre,c.cliente_apellidos)),''),
+                           u.nombre
+                       ) AS cliente,
+                       s.nombre AS servicio
              FROM pagos p JOIN citas c ON c.id_cita=p.id_cita
-             JOIN usuarios u ON u.id_usuario=c.id_cliente
-             JOIN servicios s ON s.id_servicio=c.id_servicio';
+             LEFT JOIN usuarios u ON u.id_usuario=c.id_cliente
+             JOIN servicios s ON s.id_servicio=c.id_servicio";
         if ($clientId !== null) {
             $query = $this->db->prepare($sql . ' WHERE c.id_cliente=:id ORDER BY p.fecha_pago DESC');
             $query->execute(['id' => $clientId]);
@@ -21,10 +26,15 @@ final class PaymentReview
 
     public function reviews(?int $clientId = null): array
     {
-        $sql = 'SELECT r.*, c.fecha_cita, u.nombre AS cliente, s.nombre AS servicio
+        $sql = "SELECT r.*, c.fecha_cita,
+                       COALESCE(
+                           NULLIF(TRIM(CONCAT_WS(' ',c.cliente_nombre,c.cliente_apellidos)),''),
+                           u.nombre
+                       ) AS cliente,
+                       s.nombre AS servicio
              FROM resenas r JOIN citas c ON c.id_cita=r.id_cita
-             JOIN usuarios u ON u.id_usuario=c.id_cliente
-             JOIN servicios s ON s.id_servicio=c.id_servicio';
+             LEFT JOIN usuarios u ON u.id_usuario=c.id_cliente
+             JOIN servicios s ON s.id_servicio=c.id_servicio";
         if ($clientId !== null) {
             $query = $this->db->prepare($sql . ' WHERE c.id_cliente=:id ORDER BY r.fecha_resena DESC');
             $query->execute(['id' => $clientId]);

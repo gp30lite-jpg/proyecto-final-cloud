@@ -24,19 +24,20 @@
             </p>
         </div>
     </div>
-    <?php if (!$branches || !$services || !$employees || ($isAdmin && !$clients)): ?>
+    <?php if (!$branches || !$services || !$employees): ?>
         <div class="notice-box">
-            Aún faltan sucursales, servicios, profesionales o clientes para registrar una cita.
+            Aún faltan sucursales, servicios o profesionales para registrar una cita.
         </div>
     <?php else: ?>
         <form method="post" class="booking-form">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+            <input type="hidden" name="action" value="create">
 
             <?php if ($isAdmin): ?>
                 <label>
-                    Cliente
-                    <select name="cliente" required>
-                        <option value="">Selecciona un cliente</option>
+                    Cuenta de cliente (opcional)
+                    <select name="cliente">
+                        <option value="">Persona sin cuenta</option>
                         <?php foreach ($clients as $client): ?>
                             <option value="<?= e($client['id_usuario']) ?>">
                                 <?= e($client['nombre']) ?> · <?= e($client['email']) ?>
@@ -44,6 +45,33 @@
                         <?php endforeach; ?>
                     </select>
                 </label>
+                <div class="form-row">
+                    <label>
+                        Nombre
+                        <input name="nombre_cliente" maxlength="100" required autocomplete="given-name">
+                    </label>
+                    <label>
+                        Apellidos
+                        <input name="apellidos_cliente" maxlength="100" required autocomplete="family-name">
+                    </label>
+                </div>
+                <div class="form-row">
+                    <label>
+                        Teléfono
+                        <input name="telefono_cliente" type="tel" maxlength="20" required autocomplete="tel">
+                    </label>
+                    <label>
+                        DNI (8 dígitos)
+                        <input
+                            name="dni_cliente"
+                            inputmode="numeric"
+                            pattern="[0-9]{8}"
+                            maxlength="8"
+                            required
+                            autocomplete="off"
+                        >
+                    </label>
+                </div>
             <?php endif; ?>
 
             <label>
@@ -253,7 +281,15 @@
                     <?php foreach ($appointments as $appointment): ?>
                         <tr>
                             <?php if ($isAdmin): ?>
-                                <td><strong><?= e($appointment['cliente'] ?: '—') ?></strong></td>
+                                <td>
+                                    <strong><?= e($appointment['cliente'] ?: '—') ?></strong>
+                                    <?php if ($isAdmin && !empty($appointment['cliente_telefono'])): ?>
+                                        <small class="cell-subtitle">
+                                            Tel. <?= e($appointment['cliente_telefono']) ?>
+                                            · DNI <?= e($appointment['cliente_dni']) ?>
+                                        </small>
+                                    <?php endif; ?>
+                                </td>
                             <?php endif; ?>
                             <td><?= e($appointment['servicio'] ?: '—') ?></td>
                             <td><?= e($appointment['empleado'] ?: '—') ?></td>

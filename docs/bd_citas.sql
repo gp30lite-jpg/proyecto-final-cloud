@@ -115,7 +115,7 @@ DROP TABLE IF EXISTS `citas`;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `citas` (
   `id_cita` int(11) NOT NULL AUTO_INCREMENT,
-  `id_cliente` int(11) NOT NULL,
+  `id_cliente` int(11) DEFAULT NULL,
   `id_empleado` int(11) NOT NULL,
   `id_servicio` int(11) NOT NULL,
   `id_sucursal` int(11) DEFAULT NULL,
@@ -123,6 +123,10 @@ CREATE TABLE `citas` (
   `hora_cita` time NOT NULL,
   `estado` varchar(30) DEFAULT 'Pendiente',
   `fecha_registro` timestamp NOT NULL DEFAULT current_timestamp(),
+  `cliente_nombre` varchar(100) DEFAULT NULL,
+  `cliente_apellidos` varchar(100) DEFAULT NULL,
+  `cliente_telefono` varchar(20) DEFAULT NULL,
+  `cliente_dni` varchar(20) DEFAULT NULL,
   PRIMARY KEY (`id_cita`),
   KEY `fk_cita_cliente` (`id_cliente`),
   KEY `fk_cita_empleado` (`id_empleado`),
@@ -141,7 +145,7 @@ CREATE TABLE `citas` (
 
 LOCK TABLES `citas` WRITE;
 /*!40000 ALTER TABLE `citas` DISABLE KEYS */;
-INSERT INTO `citas` VALUES (1,3,1,1,1,'2026-10-26','10:00:00','Completada','2026-10-25 02:27:13'),(2,4,1,2,1,'2026-10-27','11:30:00','Confirmada','2026-10-25 02:27:13'),(3,3,1,1,1,'2026-11-24','10:00:00','Completada','2026-11-24 02:53:56'),(4,3,1,1,1,'2026-12-01','10:00:00','Pendiente','2026-11-29 02:03:29'),(5,4,1,1,1,'2026-12-02','10:00:00','Pendiente','2026-11-29 02:03:36'),(6,4,1,1,1,'2026-12-03','10:00:00','Pendiente','2026-11-29 02:03:36'),(7,3,1,1,1,'2026-12-04','10:00:00','Confirmada','2026-11-29 02:03:37'),(8,4,1,1,1,'2026-12-07','10:00:00','Pendiente','2026-11-29 02:03:37'),(9,4,1,1,1,'2026-12-08','10:00:00','Pendiente','2026-11-29 02:03:38'),(10,4,1,1,1,'2026-12-09','10:00:00','Pendiente','2026-11-29 02:03:39'),(11,4,1,1,1,'2026-12-10','10:00:00','Pendiente','2026-11-29 02:03:39');
+INSERT INTO `citas` (`id_cita`,`id_cliente`,`id_empleado`,`id_servicio`,`id_sucursal`,`fecha_cita`,`hora_cita`,`estado`,`fecha_registro`) VALUES (1,3,1,1,1,'2026-10-26','10:00:00','Completada','2026-10-25 02:27:13'),(2,4,1,2,1,'2026-10-27','11:30:00','Confirmada','2026-10-25 02:27:13'),(3,3,1,1,1,'2026-11-24','10:00:00','Completada','2026-11-24 02:53:56'),(4,3,1,1,1,'2026-12-01','10:00:00','Pendiente','2026-11-29 02:03:29'),(5,4,1,1,1,'2026-12-02','10:00:00','Pendiente','2026-11-29 02:03:36'),(6,4,1,1,1,'2026-12-03','10:00:00','Pendiente','2026-11-29 02:03:36'),(7,3,1,1,1,'2026-12-04','10:00:00','Confirmada','2026-11-29 02:03:37'),(8,4,1,1,1,'2026-12-07','10:00:00','Pendiente','2026-11-29 02:03:37'),(9,4,1,1,1,'2026-12-08','10:00:00','Pendiente','2026-11-29 02:03:38'),(10,4,1,1,1,'2026-12-09','10:00:00','Pendiente','2026-11-29 02:03:39'),(11,4,1,1,1,'2026-12-10','10:00:00','Pendiente','2026-11-29 02:03:39');
 /*!40000 ALTER TABLE `citas` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -906,7 +910,7 @@ CREATE TABLE `usuarios` (
 
 LOCK TABLES `usuarios` WRITE;
 /*!40000 ALTER TABLE `usuarios` DISABLE KEYS */;
-INSERT INTO `usuarios` VALUES (2,'Alex Rivera · Demo','profesional.demo@citanova.test','$2y$10$F2VdYFso1A/55DycVHtUVuUgyWMf2j1f63h1DMeA4BiBih4Q.rGA.',2,'2026-10-25 02:27:12',NULL),(3,'Sofía Martínez · Demo','sofia.demo@citanova.test','$2y$10$RyaE8r6ZrBZZZYxKNR5foeAdLQBN4wbN2dDkeCOz6YJvsbGq1t.Tq',3,'2026-10-25 02:27:13',NULL),(4,'Diego Hernández · Demo','diego.demo@citanova.test','$2y$10$pMiLVl9PukcIcfy9.BH7D.Qey1XT1uer2jzO2FFzQzZOqQrdzguG.',3,'2026-10-25 02:27:13',NULL),(7,'Administrador Demo','admin.demo@citanova.test','$2y$10$Oe8/X8Z5gDO58ViDvlD6z.K/sptC9RiJHo2m364G9tc8gvtK//53.',1,'2026-11-29 02:02:41',NULL);
+INSERT INTO `usuarios` VALUES (2,'Alex Rivera · Demo','profesional.demo@citanova.test','$2y$10$3OgArSXlymvkHYj9m4uWvOYyQC6yHGBshS6TUarnjJyMyv/jRZ0hW',2,'2026-10-25 02:27:12',NULL),(3,'Sofía Martínez · Demo','sofia.demo@citanova.test','$2y$10$v1tShMpHVyqwkTGNOZvUEe3rWnuPlwgjxYCVsZm4slErU4JdUF58G',3,'2026-10-25 02:27:13',NULL),(4,'Diego Hernández · Demo','diego.demo@citanova.test','$2y$10$.5Qg5YqMNDgugTG5in4ChuMLmF.6a8Tz4VT1pysFiKo/ZGhk1KMWa',3,'2026-10-25 02:27:13',NULL),(7,'Administrador Demo','admin.demo@citanova.test','$2y$10$1vYxx.rVqarOOFN3NmR7z.opboIkiAKhIauy34rIRiQ5bmXNW15tm',1,'2026-11-29 02:02:41',NULL);
 /*!40000 ALTER TABLE `usuarios` ENABLE KEYS */;
 UNLOCK TABLES;
 

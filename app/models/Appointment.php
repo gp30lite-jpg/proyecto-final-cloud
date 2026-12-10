@@ -13,7 +13,12 @@ final class Appointment
         int $perPage = 0
     ): array
     {
-        $sql = 'SELECT c.*, cliente.nombre AS cliente, empleado.nombre AS empleado,
+        $sql = "SELECT c.*,
+                       COALESCE(
+                           NULLIF(TRIM(CONCAT_WS(' ',c.cliente_nombre,c.cliente_apellidos)),''),
+                           cliente.nombre
+                       ) AS cliente,
+                       empleado.nombre AS empleado,
                        s.nombre AS servicio,
                        COALESCE(bs.precio_especial,s.precio) AS precio,
                        s.duracion_minutos,
@@ -24,7 +29,7 @@ final class Appointment
                        estado_historial.estado_nuevo AS ultimo_estado,
                        estado_historial.fecha_cambio AS ultimo_cambio_estado
                 FROM citas c
-                JOIN usuarios cliente ON cliente.id_usuario=c.id_cliente
+                LEFT JOIN usuarios cliente ON cliente.id_usuario=c.id_cliente
                 JOIN empleados e ON e.id_empleado=c.id_empleado
                 JOIN usuarios empleado ON empleado.id_usuario=e.id_usuario
                 JOIN servicios s ON s.id_servicio=c.id_servicio
@@ -39,7 +44,7 @@ final class Appointment
                         FROM auditoria_citas
                         GROUP BY id_cita
                     ) ultimo ON ultimo.id_auditoria=historial.id_auditoria
-                ) auditoria ON auditoria.id_cita=c.id_cita';
+                ) auditoria ON auditoria.id_cita=c.id_cita";
         $sql .= '
                 LEFT JOIN (
                     SELECT historial.id_cita, historial.estado_nuevo, historial.fecha_cambio
@@ -148,13 +153,18 @@ final class Appointment
     {
         $this->db->beginTransaction();
         try {
-            $client = $this->db->prepare(
-                "SELECT 1 FROM usuarios u JOIN roles r ON r.id_rol=u.id_rol
-                 WHERE u.id_usuario=:id AND r.nombre_rol='Cliente' LIMIT 1"
-            );
-            $client->execute(['id' => $data['cliente']]);
-            if (!$client->fetchColumn()) {
-                throw new DomainException('Selecciona una cuenta con rol Cliente para la cita.');
+            if ($data['cliente'] !== null) {
+                $client = $this->db->prepare(
+                    "SELECT 1 FROM usuarios u JOIN roles r ON r.id_rol=u.id_rol
+                     WHERE u.id_usuario=:id AND r.nombre_rol='Cliente' LIMIT 1"
+                );
+                $client->execute(['id' => $data['cliente']]);
+                if (!$client->fetchColumn()) {
+                    throw new DomainException('Selecciona una cuenta con rol Cliente para la cita.');
+                }
+            } elseif ($data['cliente_nombre'] === '' || $data['cliente_apellidos'] === ''
+                || $data['cliente_telefono'] === '' || $data['cliente_dni'] === '') {
+                throw new DomainException('Completa los datos de la persona que asistirá a la cita.');
             }
 
             $branch = $this->db->prepare('SELECT id_sucursal FROM sucursales WHERE id_sucursal=:id AND activa=1 FOR UPDATE');
@@ -337,11 +347,19 @@ final class Appointment
             }
 
             $insert = $this->db->prepare(
-                "INSERT INTO citas (id_cliente,id_empleado,id_servicio,id_sucursal,fecha_cita,hora_cita,estado)
-                 VALUES (:cliente,:empleado,:servicio,:sucursal,:fecha,:hora,'Pendiente')"
+                "INSERT INTO citas
+                 (id_cliente,cliente_nombre,cliente_apellidos,cliente_telefono,cliente_dni,
+                  id_empleado,id_servicio,id_sucursal,fecha_cita,hora_cita,estado)
+                 VALUES
+                 (:cliente,:cliente_nombre,:cliente_apellidos,:cliente_telefono,:cliente_dni,
+                  :empleado,:servicio,:sucursal,:fecha,:hora,'Pendiente')"
             );
             $insert->execute([
                 'cliente' => $data['cliente'],
+                'cliente_nombre' => $data['cliente_nombre'] !== '' ? $data['cliente_nombre'] : null,
+                'cliente_apellidos' => $data['cliente_apellidos'] !== '' ? $data['cliente_apellidos'] : null,
+                'cliente_telefono' => $data['cliente_telefono'] !== '' ? $data['cliente_telefono'] : null,
+                'cliente_dni' => $data['cliente_dni'] !== '' ? $data['cliente_dni'] : null,
                 'empleado' => $data['empleado'],
                 'servicio' => $data['servicio'],
                 'sucursal' => $data['sucursal'],
@@ -375,7 +393,9 @@ final class Appointment
                  VALUES (:appointment,:user,NULL,'Pendiente')"
             );
             $history->execute(['appointment' => $id, 'user' => $data['cliente']]);
-            $this->notify($data['cliente'], $id, 'cita_creada');
+            if ($data['cliente'] !== null) {
+                $this->notify($data['cliente'], $id, 'cita_creada');
+            }
             $this->db->commit();
             return $id;
         } catch (Throwable $exception) {
@@ -397,7 +417,7 @@ final class Appointment
                  FROM citas c JOIN servicios s ON s.id_servicio=c.id_servicio
                  LEFT JOIN sucursales_servicios bs
                     ON bs.id_sucursal=c.id_sucursal AND bs.id_servicio=c.id_servicio
-                 JOIN usuarios u ON u.id_usuario=c.id_cliente
+                 LEFT JOIN usuarios u ON u.id_usuario=c.id_cliente
                  WHERE c.id_cita=:id FOR UPDATE'
             );
             $current->execute(['id' => $id]);
@@ -425,7 +445,9 @@ final class Appointment
                 'INSERT INTO auditoria_citas (id_cita,accion,detalles) VALUES (:id,:accion,:detalles)'
             );
             $audit->execute(['id' => $id, 'accion' => 'Cambio de estado', 'detalles' => 'Nuevo estado: ' . $status]);
-            $this->notify((int) $appointment['id_cliente'], $id, 'cita_estado');
+            if ($appointment['id_cliente'] !== null) {
+                $this->notify((int) $appointment['id_cliente'], $id, 'cita_estado');
+            }
             if ($status === 'Completada') {
                 $this->issueInvoice($id, $appointment);
             }
@@ -460,10 +482,15 @@ final class Appointment
     public function recent(): array
     {
         return $this->db->query(
-            'SELECT c.id_cita,c.fecha_cita,c.hora_cita,c.estado,u.nombre AS cliente,s.nombre AS servicio
-             FROM citas c JOIN usuarios u ON u.id_usuario=c.id_cliente
+            "SELECT c.id_cita,c.fecha_cita,c.hora_cita,c.estado,
+                    COALESCE(
+                        NULLIF(TRIM(CONCAT_WS(' ',c.cliente_nombre,c.cliente_apellidos)),''),
+                        u.nombre
+                    ) AS cliente,
+                    s.nombre AS servicio
+             FROM citas c LEFT JOIN usuarios u ON u.id_usuario=c.id_cliente
              JOIN servicios s ON s.id_servicio=c.id_servicio
-             ORDER BY c.fecha_registro DESC LIMIT 6'
+             ORDER BY c.fecha_registro DESC LIMIT 6"
         )->fetchAll();
     }
 

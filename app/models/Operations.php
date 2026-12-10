@@ -13,6 +13,19 @@ final class Operations
         )->fetchAll();
     }
 
+    public function branchesForEmployee(int $employeeId): array
+    {
+        $query = $this->db->prepare(
+            'SELECT b.id_sucursal,b.nombre,b.direccion,b.telefono,b.zona_horaria
+             FROM sucursales_empleados be
+             JOIN sucursales b ON b.id_sucursal=be.id_sucursal
+             WHERE be.id_empleado=:employee AND be.activo=1 AND b.activa=1
+             ORDER BY b.nombre'
+        );
+        $query->execute(['employee' => $employeeId]);
+        return $query->fetchAll();
+    }
+
     public function categories(): array
     {
         return $this->db->query(
@@ -42,6 +55,26 @@ final class Operations
              ORDER BY c.nombre,s.nombre'
         );
         $query->execute(['branch' => $branchId]);
+        return $query->fetchAll();
+    }
+
+    public function servicesForEmployeeAtBranch(int $employeeId, int $branchId): array
+    {
+        $query = $this->db->prepare(
+            'SELECT s.id_servicio,s.nombre,s.precio,s.duracion_minutos,
+                    c.nombre AS categoria,bs.precio_especial
+             FROM sucursales_servicios bs
+             JOIN sucursales_empleados be ON be.id_sucursal=bs.id_sucursal
+             JOIN empleados_servicios es ON es.id_empleado=be.id_empleado
+                                          AND es.id_servicio=bs.id_servicio
+             JOIN servicios s ON s.id_servicio=bs.id_servicio
+             LEFT JOIN servicios_categorias sc ON sc.id_servicio=s.id_servicio
+             LEFT JOIN categorias_servicios c ON c.id_categoria=sc.id_categoria
+             WHERE be.id_empleado=:employee AND bs.id_sucursal=:branch
+               AND be.activo=1 AND bs.activo=1
+             ORDER BY c.nombre,s.nombre'
+        );
+        $query->execute(['employee' => $employeeId, 'branch' => $branchId]);
         return $query->fetchAll();
     }
 

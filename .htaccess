@@ -2,5 +2,6 @@ Options -Indexes
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^(?:config|controllers|models|views|sql|scripts)(?:/|$) - [F,L,NC]
+    RewriteRule ^(?:app|config|docs|routes|scripts|sql|storage|\.git)(?:/|$) - [F,L,NC]
+    RewriteRule ^\.env(?:\..*)?$ - [F,L,NC]
 </IfModule>

@@ -45,6 +45,8 @@ El panel muestra las citas del cliente y su estado.
 2. Selecciona sucursal, servicio, profesional, fecha y hora.
 3. Confirma la solicitud.
 
+El cliente reserva desde su cuenta iniciada. El administrador y los empleados pueden registrar citas para personas sin cuenta ingresando nombre, apellidos, teléfono y DNI; el DNI debe tener 8 dígitos.
+
 ![Formulario de reserva](img/04-reservar-cita.png)
 
 ### Pagos y reseñas
@@ -59,7 +61,7 @@ Desde **Pagos** se registra el pago y se consulta el historial. Desde **Reseñas
 
 ### Mi agenda
 
-La tabla muestra las citas asignadas. El empleado puede cambiar únicamente el estado de sus citas.
+La tabla muestra las citas asignadas. El empleado puede cambiar el estado de sus citas y registrar una nueva para una persona sin cuenta, ingresando sus datos de contacto.
 
 ![Agenda del empleado](img/07-agenda-empleado.png)
 
@@ -73,7 +75,7 @@ Muestra citas del día, pendientes, clientes e ingresos.
 
 ### Citas
 
-Permite crear citas, aplicar filtros y actualizar estados.
+Permite crear citas con los datos del cliente (nombre, apellidos, teléfono y DNI), aplicar filtros y actualizar estados. Asociar una cuenta existente es opcional; no hace falta crear una cuenta para agendar.
 
 ![Gestión de citas](img/09-citas-admin.png)
 
@@ -117,12 +119,13 @@ Al abrir una dirección que no existe, CitaNova muestra una página 404.
 
 ![Página no encontrada](img/15-pagina-404.png)
 
-## Anexo A: credenciales de prueba
+## Anexo A: crear cuentas para las pruebas
 
-> Estas cuentas son solo para revisión. No publiques las contraseñas en GitHub.
+El repositorio no incluye contraseñas de demostración. Después de importar la base, crea una cuenta interna desde la consola:
 
-| Rol | Correo | Contraseña |
-|---|---|---|
-| Administrador | `admin.demo@citanova.test` | `CitaDemo_Admin_26!` |
-| Empleado | `profesional.demo@citanova.test` | `CitaDemo_Empleado_26!` |
-| Cliente | `sofia.demo@citanova.test` | `CitaDemo_Cliente_26!` |
+```powershell
+php scripts/create_user.php admin
+php scripts/create_user.php empleado
+```
+
+El script genera y muestra una contraseña temporal una sola vez. Los clientes pueden crear su propia cuenta desde **Crear cuenta**.

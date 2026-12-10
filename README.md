@@ -33,7 +33,8 @@ El proyecto usa un enrutador propio documentado en `routes/Router.php` y un auto
 - [Descripción de arquitectura](docs/arquitectura.md)
 - [Diagrama entidad-relación](docs/diagrama-er.md), generado desde las claves foráneas de `bd_citas`.
 - [Diccionario de datos](docs/diccionario-datos.md), con tipos, nulabilidad, claves y referencias.
-- [Script SQL](docs/bd_citas.sql), con estructura y datos de demostración.
+- [SQL completo](docs/bd_citas.sql), para crear una base nueva con estructura y datos de demostración.
+- [Migración de citas sin cuenta](docs/migracion-citas-sin-cuenta.sql), para actualizar una base existente sin borrar sus datos. Se ejecuta una sola vez.
 - [Informe Word de evidencias locales](docs/Informe-Evidencias-CitaNova.docx), con capturas y contexto de las pruebas por rol.
 - [Capturas originales](docs/evidencias/).
 
@@ -41,7 +42,7 @@ El proyecto usa un enrutador propio documentado en `routes/Router.php` y un auto
 
 1. Instalar XAMPP o un entorno equivalente con Apache, PHP 8.2+, MySQL y las extensiones `pdo_mysql`, `mbstring`, `openssl`, `fileinfo` y `curl`.
 2. Colocar el proyecto dentro del directorio `htdocs` de XAMPP.
-3. Importar el archivo SQL entregado por separado con phpMyAdmin o la consola de MySQL.
+3. Para una base nueva, importar `docs/bd_citas.sql` con phpMyAdmin o la consola de MySQL.
 4. Copiar `.env.example` como `.env`.
 5. Configurar las variables de base de datos en `.env`.
 6. Iniciar Apache y MySQL.
@@ -51,7 +52,7 @@ El proyecto usa un enrutador propio documentado en `routes/Router.php` y un auto
 Ejemplo de importación desde consola:
 
 ```powershell
-mysql -u root -p bd_citas < "ruta\archivo-base-datos.sql"
+mysql -u root -p < "docs\bd_citas.sql"
 ```
 
 ## Variables de entorno
@@ -68,6 +69,12 @@ DB_PASSWORD=contrasena_segura
 
 El archivo `.env` no debe subirse al repositorio. En producción debe utilizarse un usuario de MySQL dedicado y nunca el usuario `root`.
 
+Si ya tienes una base creada con el esquema anterior, **no importes `docs/bd_citas.sql` encima**: ese volcado recrea las tablas. Conserva tus datos y ejecuta una sola vez `docs/migracion-citas-sin-cuenta.sql` para permitir citas con clientes sin usuario y guardar sus datos de contacto.
+
+```powershell
+mysql -u root -p bd_citas < "docs\migracion-citas-sin-cuenta.sql"
+```
+
 ## Rutas principales
 
 | Ruta | Función | Roles |
@@ -75,7 +82,7 @@ El archivo `.env` no debe subirse al repositorio. En producción debe utilizarse
 | `/login` | Inicio de sesión | Invitado |
 | `/register` | Registro de cliente | Invitado |
 | `/dashboard` | Panel principal | Todos |
-| `/appointments` | Reservas y gestión de citas | Cliente y administrador |
+| `/appointments` | Reservas y gestión de citas | Cliente, empleado y administrador |
 | `/employees` | Equipo y horarios | Administrador |
 | `/services` | Servicios | Administrador |
 | `/specialties` | Especialidades | Administrador |
@@ -85,6 +92,7 @@ El archivo `.env` no debe subirse al repositorio. En producción debe utilizarse
 | `/reviews` | Reseñas | Cliente y administrador |
 
 Las acciones modifican datos únicamente mediante HTTP POST y verifican el token CSRF. Las rutas administrativas requieren el rol correspondiente.
+El administrador y los empleados pueden registrar una cita con nombre, apellidos, teléfono y DNI sin crear una cuenta. Los clientes conservan el flujo de reserva con su sesión iniciada.
 
 ## Seguridad
 

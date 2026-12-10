@@ -29,6 +29,10 @@ Los controladores reciben los datos de formularios y parámetros, realizan valid
 
 Los modelos contienen el acceso a datos mediante PDO y sentencias preparadas. También mantienen las reglas y transacciones relacionadas con citas, pagos y reseñas.
 
+## Registro de citas
+
+Los clientes que iniciaron sesión reservan citas vinculadas a su cuenta. El administrador y los empleados también pueden agendar para una persona sin cuenta: nombre, apellidos, teléfono y DNI se guardan en la cita, sin crear un usuario ni credenciales de acceso. La cuenta del cliente es opcional; las citas sin cuenta siguen apareciendo en las agendas y en los registros administrativos.
+
 ## Vistas
 
 Las vistas generan HTML separado de las reglas de negocio. `app/views/layout.php` actúa como layout principal y las plantillas específicas se incluyen dentro de él.

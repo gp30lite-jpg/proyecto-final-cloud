@@ -6,6 +6,131 @@
     </div>
 </div>
 
+<?php if (!$employeeMissing): ?>
+<section class="panel form-panel booking-panel section-gap">
+    <div class="panel-heading">
+        <div>
+            <h2>Agendar para una persona sin cuenta</h2>
+            <p>Registra sus datos y elige uno de los servicios disponibles en tus sucursales.</p>
+        </div>
+    </div>
+    <?php if (!$branches): ?>
+        <div class="notice-box">
+            Tu perfil aún no tiene una sucursal activa. Pide al administrador que revise tu configuración.
+        </div>
+    <?php else: ?>
+        <form method="post" class="booking-form">
+            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+            <input type="hidden" name="action" value="create">
+            <div class="form-row">
+                <label>
+                    Nombre
+                    <input name="nombre_cliente" maxlength="100" required autocomplete="given-name">
+                </label>
+                <label>
+                    Apellidos
+                    <input name="apellidos_cliente" maxlength="100" required autocomplete="family-name">
+                </label>
+            </div>
+            <div class="form-row">
+                <label>
+                    Teléfono
+                    <input name="telefono_cliente" type="tel" maxlength="20" required autocomplete="tel">
+                </label>
+                <label>
+                    DNI (8 dígitos)
+                    <input
+                        name="dni_cliente"
+                        inputmode="numeric"
+                        pattern="[0-9]{8}"
+                        maxlength="8"
+                        required
+                        autocomplete="off"
+                    >
+                </label>
+            </div>
+            <label>
+                Sucursal
+                <select
+                    name="sucursal"
+                    required
+                    onchange="window.location.href='appointments?sucursal='+this.value"
+                >
+                    <?php foreach ($branches as $branch): ?>
+                        <option
+                            value="<?= e($branch['id_sucursal']) ?>"
+                            <?= $selectedBranch === (int) $branch['id_sucursal'] ? 'selected' : '' ?>
+                        >
+                            <?= e($branch['nombre']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <?php if ($services): ?>
+                <label>
+                    Servicio
+                    <select name="servicio" required>
+                        <option value="">Selecciona un servicio</option>
+                        <?php foreach ($services as $service): ?>
+                            <option value="<?= e($service['id_servicio']) ?>">
+                                <?= e($service['nombre']) ?>
+                                · <?= e(format_money($service['precio_especial'] ?? $service['precio'])) ?>
+                                · <?= e($service['duracion_minutos']) ?> min
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+            <?php else: ?>
+                <div class="notice-box">
+                    No tienes servicios asignados en esta sucursal. Selecciona otra o pide al administrador que revise tu perfil.
+                </div>
+            <?php endif; ?>
+            <?php if ($resources): ?>
+                <label>
+                    Recurso opcional
+                    <select name="recurso">
+                        <option value="">Sin asignar</option>
+                        <?php foreach ($resources as $resource): ?>
+                            <option value="<?= e($resource['id_recurso']) ?>">
+                                <?= e($resource['nombre']) ?> · <?= e($resource['tipo']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+            <?php endif; ?>
+            <?php if ($discounts): ?>
+                <label>
+                    Código de descuento opcional
+                    <select name="descuento">
+                        <option value="">Sin descuento</option>
+                        <?php foreach ($discounts as $discount): ?>
+                            <option value="<?= e($discount['codigo']) ?>">
+                                <?= e($discount['codigo']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+            <?php endif; ?>
+            <div class="form-row">
+                <label>
+                    Fecha
+                    <input type="date" name="fecha" min="<?= e(date('Y-m-d')) ?>" required>
+                </label>
+                <label>
+                    Hora
+                    <input type="time" name="hora" required>
+                </label>
+            </div>
+            <?php if ($services): ?>
+                <button class="button button-primary booking-submit" type="submit">
+                    Registrar cita <span>→</span>
+                </button>
+            <?php endif; ?>
+        </form>
+    <?php endif; ?>
+</section>
+<?php endif; ?>
+
 <section class="panel table-panel">
     <div class="panel-heading">
         <div>

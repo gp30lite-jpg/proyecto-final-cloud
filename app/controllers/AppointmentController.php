@@ -28,6 +28,15 @@ final class AppointmentController
             ]);
             return;
         }
+        $branches = $isEmployee
+            ? $operations->branchesForEmployee($employeeId)
+            : $operations->branches();
+        $requestedBranch = is_string($_GET['sucursal'] ?? null)
+            ? filter_var($_GET['sucursal'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
+            : false;
+        $branchIds = array_map(static fn (array $branch): int => (int) $branch['id_sucursal'], $branches);
+        $selectedBranch = $requestedBranch && in_array($requestedBranch, $branchIds, true)
+            ? $requestedBranch : ($branchIds[0] ?? 0);
         $filters = $this->readFilters($statuses);
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             verify_csrf();
@@ -66,25 +75,35 @@ final class AppointmentController
                 }
                 redirect('appointments', $isAdmin ? $returnFilters : []);
             }
-            if ($isEmployee) {
-                flash('error', 'Tu cuenta solo puede actualizar el estado de sus citas asignadas.');
+            if (!in_array($action, ['', 'create'], true)) {
+                flash('error', 'La acción solicitada no es válida.');
                 redirect('appointments');
             }
             try {
                 $date = $this->postString('fecha');
                 $time = $this->postString('hora');
-                $data = [
+                if ($isAdmin || $isEmployee) {
+                    $customer = $this->customerDetails();
+                } else {
+                    $customer = [
+                        'cliente_nombre' => $user['name'],
+                        'cliente_apellidos' => '',
+                        'cliente_telefono' => '',
+                        'cliente_dni' => '',
+                    ];
+                }
+                $data = array_merge([
                     'cliente' => $isAdmin
-                        ? $this->postInt('cliente')
-                        : $user['id'],
-                    'empleado' => $this->postInt('empleado'),
+                        ? $this->postOptionalInt('cliente')
+                        : ($isEmployee ? null : $user['id']),
+                    'empleado' => $isEmployee ? $employeeId : $this->postInt('empleado'),
                     'servicio' => $this->postInt('servicio'),
                     'sucursal' => $this->postInt('sucursal'),
                     'recurso' => $this->postOptionalInt('recurso'),
                     'descuento' => $this->postString('descuento'),
                     'fecha' => $date,
                     'hora' => $time,
-                ];
+                ], $customer);
                 $dateObject = DateTime::createFromFormat('!Y-m-d', $date);
                 $timeObject = DateTime::createFromFormat('!H:i', $time);
                 if (!$data['empleado'] || !$data['servicio'] || !$data['sucursal']
@@ -95,7 +114,9 @@ final class AppointmentController
                     throw new DomainException('Selecciona un empleado, servicio, fecha futura y hora válida.');
                 }
                 $model->create($data);
-                flash('success', 'Tu solicitud de cita quedó registrada como pendiente.');
+                flash('success', $isAdmin || $isEmployee
+                    ? 'La cita quedó registrada como pendiente.'
+                    : 'Tu solicitud de cita quedó registrada como pendiente.');
             } catch (DomainException $exception) {
                 flash('error', $exception->getMessage());
             }
@@ -108,17 +129,18 @@ final class AppointmentController
                 'appointments' => $model->all(null, [], $employeeId),
                 'statuses' => $statuses,
                 'employeeMissing' => false,
+                'employeeId' => $employeeId,
+                'branches' => $branches,
+                'selectedBranch' => $selectedBranch,
+                'services' => $selectedBranch
+                    ? $operations->servicesForEmployeeAtBranch($employeeId, $selectedBranch)
+                    : [],
+                'resources' => $selectedBranch ? $operations->resources($selectedBranch) : [],
+                'discounts' => $operations->activeDiscounts(),
             ]);
             return;
         }
 
-        $branches = $operations->branches();
-        $requestedBranch = is_string($_GET['sucursal'] ?? null)
-            ? filter_var($_GET['sucursal'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
-            : false;
-        $branchIds = array_map(static fn (array $branch): int => (int) $branch['id_sucursal'], $branches);
-        $selectedBranch = $requestedBranch && in_array($requestedBranch, $branchIds, true)
-            ? $requestedBranch : ($branchIds[0] ?? 0);
         $perPage = 10;
         $pageValue = filter_var($_GET['pagina'] ?? '1', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $page = $pageValue === false ? 1 : $pageValue;
@@ -148,6 +170,31 @@ final class AppointmentController
             'discounts' => $operations->activeDiscounts(),
             'statuses' => $statuses,
         ]);
+    }
+
+    private function customerDetails(): array
+    {
+        $name = trim($this->postString('nombre_cliente'));
+        $surnames = trim($this->postString('apellidos_cliente'));
+        $phone = trim($this->postString('telefono_cliente'));
+        $dni = trim($this->postString('dni_cliente'));
+        $phoneDigits = preg_replace('/\D/', '', $phone);
+
+        if ($name === '' || mb_strlen($name) > 100 || $surnames === '' || mb_strlen($surnames) > 100
+            || !preg_match('/^\+?[0-9\s().-]{7,20}$/', $phone)
+            || strlen((string) $phoneDigits) < 7 || strlen((string) $phoneDigits) > 15
+            || !preg_match('/^\d{8}$/', $dni)) {
+            throw new DomainException(
+                'Completa nombre, apellidos, un teléfono válido y un DNI de 8 dígitos.'
+            );
+        }
+
+        return [
+            'cliente_nombre' => $name,
+            'cliente_apellidos' => $surnames,
+            'cliente_telefono' => $phone,
+            'cliente_dni' => $dni,
+        ];
     }
 
     private function readFilters(array $statuses): array

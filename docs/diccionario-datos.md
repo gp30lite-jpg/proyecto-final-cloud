@@ -2,7 +2,7 @@
 
 Generado desde el esquema MySQL local `bd_citas` el 28 de noviembre de 2026 y revisado junto con el código de la aplicación.
 
-**Resumen:** 30 tablas, 154 columnas y 38 claves foráneas.
+**Resumen:** 30 tablas, 158 columnas y 38 claves foráneas.
 
 Las descripciones operativas se basan en el uso encontrado en modelos, controladores y vistas. Cuando el código no demuestra una regla, se indica el alcance de lo que sí se puede confirmar.
 Los precios se guardan como números decimales; la interfaz los presenta en soles.
@@ -43,7 +43,7 @@ La definición de `listas_espera.turno_preferido` se corrigió en la base local 
 | Campo | Tipo | Nulo | Clave | Predeterminado | Referencia | Descripción |
 |---|---|---:|---|---|---|---|
 | `id_cita` | `int(11)` | NO | PK, auto_increment | — | — | Identificador primario del registro. |
-| `id_cliente` | `int(11)` | NO | Índice, FK | — | `usuarios.id_usuario` | Identificador relacionado con Cuentas de usuario. |
+| `id_cliente` | `int(11)` | YES | Índice, FK | `NULL` | `usuarios.id_usuario` | Cuenta opcional del cliente; las citas creadas por empleados o administradores pueden guardar los datos de contacto directamente. |
 | `id_empleado` | `int(11)` | NO | Índice, FK | — | `empleados.id_empleado` | Identificador relacionado con Perfiles de empleados. |
 | `id_servicio` | `int(11)` | NO | Índice, FK | — | `servicios.id_servicio` | Identificador relacionado con Catálogo de servicios. |
 | `id_sucursal` | `int(11)` | YES | Índice, FK | `NULL` | `sucursales.id_sucursal` | Identificador relacionado con Sucursales. |
@@ -51,6 +51,10 @@ La definición de `listas_espera.turno_preferido` se corrigió en la base local 
 | `hora_cita` | `time` | NO | — | — | — | Hora solicitada para la reserva; el formulario valida el formato y que no haya pasado. |
 | `estado` | `varchar(30)` | YES | — | `'Pendiente'` | — | Situación actual de la cita; sus opciones se consultan de `estados_cita` y se validan en el controlador, sin FK declarada. |
 | `fecha_registro` | `timestamp` | NO | — | `current_timestamp()` | — | Fecha de registro. |
+| `cliente_nombre` | `varchar(100)` | YES | — | `NULL` | — | Nombre capturado al agendar para una persona sin cuenta. |
+| `cliente_apellidos` | `varchar(100)` | YES | — | `NULL` | — | Apellidos capturados al agendar para una persona sin cuenta. |
+| `cliente_telefono` | `varchar(20)` | YES | — | `NULL` | — | Teléfono de contacto capturado al agendar. |
+| `cliente_dni` | `varchar(20)` | YES | — | `NULL` | — | DNI capturado al agendar para una persona sin cuenta; el formulario acepta ocho dígitos. |
 
 ## `citas_descuentos` — Relación entre citas y descuentos
 

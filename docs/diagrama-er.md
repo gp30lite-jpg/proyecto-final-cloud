@@ -129,7 +129,7 @@ erDiagram
     }
 
     empleados ||--o{ ausencias_empleados : "id_empleado"
-    usuarios ||--o{ citas : "id_cliente"
+    usuarios o|--o{ citas : "id_cliente"
     empleados ||--o{ citas : "id_empleado"
     servicios ||--o{ citas : "id_servicio"
     sucursales o|--o{ citas : "id_sucursal"
