@@ -1,0 +1,14 @@
+{
+  "fuente": "Google PageSpeed Insights (Lighthouse 13.6.0)",
+  "url": "http://13.185.46.123/74150091_multisitio2/",
+  "fecha_utc": "2026-12-06T16:33:00Z",
+  "nota": "Valores extraídos manualmente del reporte de PageSpeed Insights (ver evidencias/psi_mobile_multisitio2.png y psi_desktop_multisitio2.png); PageSpeed Insights no pudo invocarse por API automatizada en este entorno (host bloqueado), por lo que no se adjunta el JSON nativo de Lighthouse, solo este resumen estructurado de los mismos valores reales mostrados en pantalla.",
+  "scores_0_100": {
+    "mobile":  { "performance": 100, "accessibility": 100, "best-practices": 78, "seo": 90 },
+    "desktop": { "performance": 98,  "accessibility": 95,  "best-practices": 78, "seo": 90 }
+  },
+  "metricas_tiempo": {
+    "mobile":  { "fcp_s": 1.0, "lcp_s": 1.7, "tbt_ms": 0, "cls": 0.0,   "speed_index_s": 2.3 },
+    "desktop": { "fcp_s": 0.3, "lcp_s": 0.5, "tbt_ms": 0, "cls": 0.006, "speed_index_s": 1.5 }
+  }
+}
